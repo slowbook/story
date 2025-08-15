@@ -9,7 +9,20 @@ const AllBlogs = () => {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const { token, user } = useAuth();
+  const { token } = useAuth();
+
+  // Function to decode JWT token and get user ID
+  const getCurrentUserId = () => {
+    if (!token) return null;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.id;
+    } catch (error) {
+      return null;
+    }
+  };
+
+  const currentUserId = getCurrentUserId();
 
   useEffect(() => {
     fetchBlogs();
@@ -74,7 +87,7 @@ const AllBlogs = () => {
         <div className="space-y-6">
           {blogs.map((blog) => {
             const isMainAuthor = blog.authors && blog.authors.length > 0 && 
-              blog.authors[0]._id === user?._id;
+              blog.authors[0]._id === currentUserId;
             
             return (
               <Card key={blog._id} className="hover:shadow-lg transition-shadow">
@@ -85,25 +98,28 @@ const AllBlogs = () => {
                         Blog Post
                       </h3>
                       <p className="text-gray-600 mb-4 line-clamp-3">
-                        {blog.content.substring(0, 200)}...
+                        {blog.content.substring(0, 250)}...
                       </p>
-                      <div className="text-sm text-gray-500">
-                        By: {blog.authors?.map(author => author.username).join(', ') || 'Unknown'}
+                      <div className="text-sm text-gray-500 space-y-1">
+                        <div>By: {blog.authors?.map(author => author.username).join(', ') || 'Unknown'}</div>
+                        <div>Created: {new Date(blog.createdAt).toLocaleDateString()}</div>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2 sm:flex-col sm:gap-2 sm:flex-shrink-0">
                       <Link to={`/blog/${blog._id}`}>
-                        <Button variant="outline" size="sm" className="w-full sm:w-auto">View</Button>
+                        <Button variant="outline" size="sm" className="w-full sm:w-auto">Read More</Button>
                       </Link>
-                      {isMainAuthor && (
-                        <Link to={`/edit-blog/${blog._id}`}>
-                          <Button size="sm" className="w-full sm:w-auto">Edit</Button>
-                        </Link>
-                      )}
-                      {isMainAuthor && (
-                        <Link to={`/manage-moderators/${blog._id}`}>
-                          <Button variant="secondary" size="sm" className="w-full sm:w-auto">Moderators</Button>
-                        </Link>
+                      {token && (
+                        <>
+                          <Link to={`/edit-blog/${blog._id}`}>
+                            <Button size="sm" className="w-full sm:w-auto">Edit</Button>
+                          </Link>
+                          {isMainAuthor && (
+                            <Link to={`/manage-moderators/${blog._id}`}>
+                              <Button variant="secondary" size="sm" className="w-full sm:w-auto">Moderators</Button>
+                            </Link>
+                          )}
+                        </>
                       )}
                     </div>
                   </div>
@@ -111,6 +127,14 @@ const AllBlogs = () => {
               </Card>
             );
           })}
+        </div>
+      )}
+
+      {token && (
+        <div className="mt-8 text-center">
+          <Link to="/dashboard">
+            <Button variant="outline">Go to Dashboard</Button>
+          </Link>
         </div>
       )}
     </div>
