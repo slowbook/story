@@ -52,6 +52,7 @@ const Login = () => {
       if (response.token) {
         login(response.token);
         router('/dashboard');
+        router.refresh();
       } else {
         setErrors({ general: response.message || 'Login failed' });
       }
