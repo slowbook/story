@@ -30,6 +30,11 @@ export const authAPI = {
   searchUsers: async (query) => {
     const response = await api.get(`/user/search?query=${encodeURIComponent(query)}`);
     return response.data;
+  },
+
+  getUserProfile: async () => {
+    const response = await api.get('/user/profile');
+    return response.data;
   }
 };
 

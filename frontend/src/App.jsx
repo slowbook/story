@@ -14,7 +14,16 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import './App.css';
 
 function ProtectedRoute({ children }) {
-  const { token } = useAuth();
+  const { token, loading } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="text-lg text-gray-600">Loading...</div>
+      </div>
+    );
+  }
+  
   return token ? children : <Navigate to="/login" />;
 }
 

@@ -10,22 +10,10 @@ const ViewBlog = () => {
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
-  // Function to decode JWT token and get user ID
-  const getCurrentUserId = () => {
-    if (!token) return null;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.id;
-    } catch (error) {
-      return null;
-    }
-  };
-
-  const currentUserId = getCurrentUserId();
   const isMainAuthor = blog && blog.authors && blog.authors.length > 0 && 
-    blog.authors[0]._id === currentUserId;
+    blog.authors[0]._id === user?._id;
 
   useEffect(() => {
     fetchBlog();

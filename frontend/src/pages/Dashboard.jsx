@@ -9,24 +9,13 @@ const Dashboard = () => {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const { token } = useAuth();
-
-  // Function to decode JWT token and get user ID
-  const getCurrentUserId = () => {
-    if (!token) return null;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.id;
-    } catch (error) {
-      return null;
-    }
-  };
-
-  const currentUserId = getCurrentUserId();
+  const { token, user, loading: authLoading } = useAuth();
 
   useEffect(() => {
-    fetchBlogs();
-  }, []);
+    if (!authLoading && user) {
+      fetchBlogs();
+    }
+  }, [authLoading, user]);
 
   const fetchBlogs = async () => {
     try {
@@ -39,10 +28,20 @@ const Dashboard = () => {
     }
   };
 
-  if (loading) {
+  // Show loading while auth is initializing
+  if (authLoading) {
     return (
       <div className="flex justify-center items-center min-h-64">
         <div className="text-lg text-gray-600">Loading...</div>
+      </div>
+    );
+  }
+
+  // Show loading while fetching blogs
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-64">
+        <div className="text-lg text-gray-600">Loading blogs...</div>
       </div>
     );
   }
@@ -84,7 +83,7 @@ const Dashboard = () => {
 
         {blogs.slice(0, 5).map((blog) => {
           const isMainAuthor = blog.authors && blog.authors.length > 0 && 
-            blog.authors[0]._id === currentUserId;
+            blog.authors[0]._id === user?._id;
           
           return (
             <Card key={blog._id} className="hover:shadow-lg transition-shadow">
