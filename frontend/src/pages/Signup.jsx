@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../utils/api';
@@ -14,7 +14,7 @@ const Signup = () => {
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, token } = useAuth();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -60,7 +60,6 @@ const Signup = () => {
       
       if (response.token) {
         login(response.token);
-        navigate('/dashboard');
       } else {
         setErrors({ general: response.message || 'Signup failed' });
       }
@@ -70,6 +69,13 @@ const Signup = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (token) {
+      navigate('/dashboard', { replace: true });
+      window.location.reload();
+    }
+  }, [token, navigate]);
 
   return (
     <div className="max-w-md mx-auto mt-8">

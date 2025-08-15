@@ -16,16 +16,10 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Function to fetch user data from JWT token
+  // Fetch user data using the current auth token
   const fetchUserData = async (tokenValue) => {
     try {
       if (!tokenValue) return null;
-      
-      // Decode JWT token to get user ID
-      const payload = JSON.parse(atob(tokenValue.split('.')[1]));
-      const userId = payload.id;
-      
-      // Fetch user data from backend
       const response = await authAPI.getUserProfile();
       return response.user;
     } catch (error) {
@@ -55,13 +49,16 @@ export const AuthProvider = ({ children }) => {
   }, [token]);
 
   const login = async (tokenValue) => {
+    // Persist token immediately so API calls include it
+    localStorage.setItem('token', tokenValue);
     setToken(tokenValue);
-    // Fetch user data immediately after login
     const userData = await fetchUserData(tokenValue);
     setUser(userData);
+    setLoading(false);
   };
 
   const logout = () => {
+    localStorage.removeItem('token');
     setToken(null);
     setUser(null);
   };
