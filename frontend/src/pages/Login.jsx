@@ -14,7 +14,7 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
-  const router = useNavigate();
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({
@@ -51,8 +51,7 @@ const Login = () => {
       
       if (response.token) {
         login(response.token);
-        router('/dashboard');
-        router.refresh();
+        navigate("/dashboard");        
       } else {
         setErrors({ general: response.message || 'Login failed' });
       }
