@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useRouter } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../utils/api';
 import Card from '../components/Card';
@@ -14,7 +14,7 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleChange = (e) => {
     setFormData({
@@ -51,7 +51,7 @@ const Login = () => {
       
       if (response.token) {
         login(response.token);
-        navigate('/dashboard');
+        router.push('/dashboard');
       } else {
         setErrors({ general: response.message || 'Login failed' });
       }
